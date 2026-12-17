@@ -8,8 +8,9 @@
     "android": "expo run:android",
     "ios": "expo run:ios",
     "web": "expo run:web",
-    "test": "vitest run",
-    "test:watch": "vitest",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src/**/*.ts --fix"
   },
@@ -39,6 +40,7 @@
     "jest": "^29.7.0",
     "jest-environment-jsdom": "^30.5.2",
     "jsdom": "^24.0.0",
+    "react-native-jest": "^0.0.1",
     "react-test-renderer": "18.2.0",
     "ts-jest": "^29.4.15",
     "typescript": "^5.3.3",
@@ -50,8 +52,36 @@
   "jest": {
     "preset": "ts-jest",
     "testEnvironment": "jsdom",
-    "setupFilesAfterEnv": [
-      "<rootDir>/src/setupTests.ts"
+    "rootDir": ".",
+    "roots": ["<rootDir>/src"],
+    "setupFilesAfterEnv": ["<rootDir>/src/setupTests.ts"],
+    "transform": {
+      "^.+\\.(js|jsx|ts|tsx)$": [
+        "ts-jest",
+        {
+          "tsconfig": {
+            "jsx": "react-jsx",
+            "module": "commonjs",
+            "resolveJsonModule": true,
+            "esModuleInterop": true,
+            "strict": true,
+            "skipLibCheck": true
+          }
+        }
+      ]
+    },
+    "transformIgnorePatterns": [
+      "node_modules/(?!(react-native|@react-native|expo-.*|@expo-.*)/)"
+    ],
+    "moduleNameMapper": {
+      "\\.css$": "identity-obj-proxy",
+      "\\.scss$": "identity-obj-proxy",
+      "^expo-localize$": "<rootDir>/__mocks__/expo-localize.js",
+      "^expo-camera$": "<rootDir>/__mocks__/expo-camera.js"
+    },
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/dist/"
     ]
   }
 }
