@@ -27,8 +27,12 @@ jest.mock('react-i18next', () => ({
   I18nextProvider: ({ children }: { children: React.ReactNode }) => children,
 }))
 
-// Mock expo-localize
-jest.mock('expo-localize', () => ({
-  locale: 'es-ES',
-  locales: ['es-ES'],
-}))
+// Mock expo-localize - handle case where it's not installed
+try {
+  jest.mock('expo-localize', () => ({
+    locale: 'es-ES',
+    locales: ['es-ES'],
+  }))
+} catch {
+  // expo-localize mock not needed if module doesn't exist
+}
