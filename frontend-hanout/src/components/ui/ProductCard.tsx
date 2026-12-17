@@ -7,6 +7,7 @@ import { View, Text, StyleSheet, Pressable, Image } from 'react-native'
 import { Decimal } from 'decimal.js'
 import { useTranslation } from 'react-i18next'
 import { formatCurrency } from '../../services/i18n'
+import { colors } from '../../theme/colors'
 
 interface ProductCardProps {
   id: string
@@ -68,12 +69,12 @@ export function ProductCard({
 const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 8,
     padding: 12,
     marginBottom: 8,
     borderWidth: 1,
-    borderColor: '#E5E0D8',
+    borderColor: colors.border,
     alignItems: 'center',
   },
   pressed: {
@@ -97,18 +98,18 @@ const styles = StyleSheet.create({
   productName: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1F2937',
+    color: colors.text,
     marginBottom: 2,
   },
   barcode: {
     fontSize: 12,
-    color: '#6B7280',
+    color: colors.textMuted,
     marginBottom: 4,
   },
   price: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#16A34A',
+    color: colors.success,
   },
   quantityContainer: {
     flexDirection: 'row',
@@ -116,7 +117,7 @@ const styles = StyleSheet.create({
   },
   quantityLabel: {
     fontSize: 12,
-    color: '#6B7280',
+    color: colors.textMuted,
   },
 })
 
