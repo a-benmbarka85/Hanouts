@@ -59,5 +59,15 @@
     "done": "Completado",
     "add": "Añadir"
   },
-  "phone": "Teléfono"
+  "phone": "Teléfono",
+  "cart": {
+    "empty": "Carrito vacío",
+    "total": "Total",
+    "quantity": "Cant",
+    "remove": "Eliminar",
+    "scan_code": "Escanear código",
+    "product": "Producto",
+    "price": "Precio",
+    "add_item": "Agregar artículo"
+  }
 }

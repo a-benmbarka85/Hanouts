@@ -48,11 +48,9 @@
     "empty_state": "Aucun client avec crédit enregistré"
   },
   "status": {
-    "on_time": "À jour",
     "active": "Actif",
     "pending": "En attente",
-    "overdue": "En retard",
-    "paid": "Payé"
+    "overdue": "En retard"
   },
   "actions": {
     "cancel": "Annuler",
@@ -61,5 +59,15 @@
     "done": "Terminé",
     "add": "Ajouter"
   },
-  "phone": "Téléphone"
+  "phone": "Téléphone",
+  "cart": {
+    "empty": "Panier vide",
+    "total": "Total",
+    "quantity": "Qté",
+    "remove": "Supprimer",
+    "scan_code": "Scanner un code",
+    "product": "Produit",
+    "price": "Prix",
+    "add_item": "Ajouter un article"
+  }
 }

@@ -20,7 +20,7 @@
     "manual_input": "إدخال يدوي",
     "total": "الإجمالي",
     "cart": "عربة التسوق",
-    "items": "منشورات",
+    "items": "منتجات",
     "customers": "العملاء",
     "credit_management": "إدارة الائتمان",
     "product": "المنتج",
@@ -48,11 +48,9 @@
     "empty_state": "لا يوجد عملاء مسجلون ذوي إئتمان"
   },
   "status": {
-    "on_time": "في الموعد",
     "active": "نشط",
     "pending": "معلق",
-    "overdue": "متأخر",
-    "paid": "مدفوع"
+    "overdue": "متأخر"
   },
   "actions": {
     "cancel": "إلغاء",
@@ -61,5 +59,15 @@
     "done": "اكتمل",
     "add": "إضافة"
   },
-  "phone": "الهاتف"
+  "phone": "الهاتف",
+  "cart": {
+    "empty": "سلة التسوق فارغة",
+    "total": "الإجمالي",
+    "quantity": "الكمية",
+    "remove": "إزالة",
+    "scan_code": "مسح رمز",
+    "product": "المنتج",
+    "price": "السعر",
+    "add_item": "إضافة منتج"
+  }
 }
