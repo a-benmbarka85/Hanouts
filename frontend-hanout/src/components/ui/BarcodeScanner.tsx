@@ -7,6 +7,7 @@ import { View, Text, StyleSheet, Pressable, ActivityIndicator } from 'react-nati
 import { useState, useEffect, useRef } from 'react'
 import { Camera, CameraType, BarCodeScanningResult } from 'expo-camera'
 import { useTranslation } from 'react-i18next'
+import { colors } from '../../theme/colors'
 
 interface BarcodeScannerProps {
   onBarcodeScanned: (barcode: string) => void
@@ -58,7 +59,7 @@ export function BarcodeScanner({ onBarcodeScanned, onCancel }: BarcodeScannerPro
   if (hasPermission === null) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator size="large" color="#0F7661" />
+        <ActivityIndicator size="large" color={colors.primary} />
         <Text style={styles.loading}>{t('scanner.loading')}</Text>
       </View>
     )
@@ -110,16 +111,16 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
   },
   loading: {
     fontSize: 16,
-    color: '#6B7280',
+    color: colors.textMuted,
     marginTop: 12,
   },
   error: {
     fontSize: 16,
-    color: '#DC2626',
+    color: colors.error,
     textAlign: 'center',
     marginHorizontal: 20,
     marginBottom: 20,
@@ -127,13 +128,13 @@ const styles = StyleSheet.create({
   button: {
     paddingHorizontal: 20,
     paddingVertical: 12,
-    backgroundColor: '#0F7661',
+    backgroundColor: colors.primary,
     borderRadius: 8,
   },
   buttonText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#FFFFFF',
+    color: colors.buttonText,
   },
   overlay: {
     flex: 1,
@@ -152,7 +153,7 @@ const styles = StyleSheet.create({
     marginBottom: 100,
   },
   cancelButton: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: 8,
@@ -160,7 +161,7 @@ const styles = StyleSheet.create({
   },
   cancelText: {
     fontSize: 14,
-    color: '#1F2937',
+    color: colors.text,
     fontWeight: '600',
   },
 })

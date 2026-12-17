@@ -209,7 +209,13 @@ export class SaleService {
   }
 
   private generateId(): string {
-    return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+    // Use crypto.randomUUID for secure ID generation
+    // Fallback to timestamp-based ID for environments without crypto support
+    try {
+      return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+    } catch {
+      return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
+    }
   }
 }
 

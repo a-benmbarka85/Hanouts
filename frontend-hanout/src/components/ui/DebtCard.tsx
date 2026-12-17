@@ -8,6 +8,7 @@ import { View, Text, StyleSheet } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useRTL } from '../../hooks/useRTL'
 import { formatCurrency } from '../../i18n'
+import { colors } from '../../theme/colors'
 
 interface DebtCardProps {
   customerName: string
@@ -30,13 +31,13 @@ export function DebtCard({
   const getStatusColor = () => {
     switch (status) {
       case 'active':
-        return '#16A34A' // verde
+        return colors.success
       case 'pending':
-        return '#F59E0B' // ámbar
+        return colors.warning
       case 'overdue':
-        return '#DC2626' // rojo
+        return colors.error
       default:
-        return '#16A34A'
+        return colors.success
     }
   }
 
@@ -77,12 +78,12 @@ export function DebtCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 12,
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: '#E5E0D8',
+    borderColor: colors.border,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 0.05,
@@ -98,7 +99,7 @@ const styles = StyleSheet.create({
   customerName: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#1F2937',
+    color: colors.text,
     flex: 1,
   },
   statusBadge: {
@@ -109,11 +110,11 @@ const styles = StyleSheet.create({
   statusText: {
     fontSize: 12,
     fontWeight: '500',
-    color: '#FFFFFF',
+    color: colors.buttonText,
   },
   phoneNumber: {
     fontSize: 14,
-    color: '#6B7280',
+    color: colors.textMuted,
     marginBottom: 16,
   },
   balanceRow: {
@@ -125,7 +126,7 @@ const styles = StyleSheet.create({
   },
   balanceLabel: {
     fontSize: 12,
-    color: '#6B7280',
+    color: colors.textMuted,
     marginBottom: 4,
     textAlign: 'center',
   },
@@ -134,10 +135,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   positive: {
-    color: '#16A34A',
+    color: colors.success,
   },
   negative: {
-    color: '#DC2626',
+    color: colors.error,
   },
 })
 

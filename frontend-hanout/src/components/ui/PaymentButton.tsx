@@ -7,6 +7,7 @@
 import { Pressable, Text, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { formatCurrency } from '../../i18n'
+import { colors } from '../../theme/colors'
 
 interface PaymentButtonProps {
   amount: number
@@ -63,12 +64,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   primary: {
-    backgroundColor: '#16A34A',
+    backgroundColor: colors.success,
   },
   secondary: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderWidth: 2,
-    borderColor: '#0F7661',
+    borderColor: colors.primary,
   },
   disabled: {
     opacity: 0.5,
@@ -87,7 +88,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   primaryText: {
-    color: '#FFFFFF',
+    color: colors.buttonText,
   },
   amount: {
     fontSize: 16,
