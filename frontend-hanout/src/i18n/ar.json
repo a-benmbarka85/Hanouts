@@ -1,0 +1,65 @@
+{
+  "login": {
+    "title": "تسجيل الدخول",
+    "email": "البريد الإلكتروني",
+    "password": "كلمة المرور",
+    "email_placeholder": "أدخل بريدك الإلكتروني",
+    "password_placeholder": "أدخل كلمة المرور",
+    "failed": "فشل تسجيل الدخول",
+    "invalid_credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة"
+  },
+  "validation": {
+    "required_fields": "يرجى ملء جميع الحقول المطلوبة",
+    "invalid_credentials": "البريد الإلكتروني أو كلمة المرور غير صحيحة"
+  },
+  "pos": {
+    "title": "هانوت POS",
+    "tagline": "POS وإدارة الإئتمان",
+    "scan_code": "مسح الباركود",
+    "scan_barcode": "مسح الباركود",
+    "manual_input": "إدخال يدوي",
+    "total": "الإجمالي",
+    "cart": "عربة التسوق",
+    "items": "منشورات",
+    "customers": "العملاء",
+    "credit_management": "إدارة الائتمان",
+    "product": "المنتج",
+    "price_mad": "السعر (مد)",
+    "add": "إضافة",
+    "cancel": "إلغاء"
+  },
+  "payment": {
+    "pay": "دفع",
+    "change": "التغيير",
+    "cash": "نقداً",
+    "card": "بطاقة",
+    "mobile": "هاتف",
+    "confirm": "تأكيد"
+  },
+  "customers": {
+    "title": "العملاء",
+    "credit_management": "إدارة الائتمان",
+    "current_debt": "الدين الحالي",
+    "available_credit": "الائتمان المتاح",
+    "add_debt": "إضافة دين",
+    "make_payment": "عمل دفعة",
+    "credit_title": "العملاء ذوي الإئتمان",
+    "advance": "+ تقديم",
+    "empty_state": "لا يوجد عملاء مسجلون ذوي إئتمان"
+  },
+  "status": {
+    "on_time": "في الموعد",
+    "active": "نشط",
+    "pending": "معلق",
+    "overdue": "متأخر",
+    "paid": "مدفوع"
+  },
+  "actions": {
+    "cancel": "إلغاء",
+    "search": "بحث",
+    "save": "حفظ",
+    "done": "اكتمل",
+    "add": "إضافة"
+  },
+  "phone": "الهاتف"
+}

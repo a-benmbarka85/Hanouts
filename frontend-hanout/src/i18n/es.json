@@ -1,0 +1,63 @@
+{
+  "login": {
+    "title": "Iniciar Sesión",
+    "email": "Correo Electrónico",
+    "password": "Contraseña",
+    "email_placeholder": "Ingresa tu correo",
+    "password_placeholder": "Ingresa tu contraseña",
+    "failed": "Error al iniciar sesión",
+    "invalid_credentials": "Correo o contraseña incorrectos"
+  },
+  "validation": {
+    "required_fields": "Por favor completa todos los campos obligatorios",
+    "invalid_credentials": "Correo o contraseña incorrectos"
+  },
+  "pos": {
+    "title": "Hanout POS",
+    "tagline": "POS y Créditos",
+    "scan_code": "Escanear Código",
+    "scan_barcode": "Escanear Código de Barras",
+    "manual_input": "Entrada Manual",
+    "total": "Total",
+    "cart": "Carrito",
+    "items": "artículos",
+    "customers": "Clientes",
+    "credit_management": "Gestión de Créditos",
+    "product": "Producto",
+    "price_mad": "Precio (MAD)",
+    "add": "Añadir",
+    "cancel": "Cancelar"
+  },
+  "payment": {
+    "pay": "PAGAR",
+    "change": "Cambio",
+    "cash": "Efectivo",
+    "card": "Tarjeta",
+    "mobile": "Móvil",
+    "confirm": "Confirmar"
+  },
+  "customers": {
+    "title": "Clientes",
+    "credit_management": "Gestión de Créditos",
+    "current_debt": "Deuda Actual",
+    "available_credit": "Crédito Disponible",
+    "add_debt": "Añadir Crédito",
+    "make_payment": "Pagar",
+    "credit_title": "Clientes con Crédito",
+    "advance": "+ Aficiar",
+    "empty_state": "No hay clientes con crédito registrado"
+  },
+  "status": {
+    "active": "Activo",
+    "pending": "Pendiente",
+    "overdue": "Vencido"
+  },
+  "actions": {
+    "cancel": "Cancelar",
+    "search": "Buscar",
+    "save": "Guardar",
+    "done": "Completado",
+    "add": "Añadir"
+  },
+  "phone": "Teléfono"
+}
