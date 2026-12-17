@@ -74,5 +74,15 @@
     "no_results": "Aucun produit trouvé",
     "result_one": "résultat",
     "result_many": "résultats"
+  },
+  "scanner": {
+    "loading": "Chargement...",
+    "permission_denied": "Accès à la caméra refusé",
+    "cancel": "Annuler",
+    "product_not_found": "Produit non trouvé",
+    "product_not_found_desc": "Ce produit n'existe pas dans le catalogue",
+    "item_added": "Article ajouté",
+    "error": "Erreur",
+    "scan_error": "Erreur lors du scan du code-barres"
   }
 }

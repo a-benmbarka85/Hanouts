@@ -74,5 +74,15 @@
     "no_results": "No se encontraron productos",
     "result_one": "resultado",
     "result_many": "resultados"
+  },
+  "scanner": {
+    "loading": "Cargando...",
+    "permission_denied": "Permiso de cámara denegado",
+    "cancel": "Cancelar",
+    "product_not_found": "Producto no encontrado",
+    "product_not_found_desc": "Este producto no existe en el catálogo",
+    "item_added": "Artículo agregado",
+    "error": "Error",
+    "scan_error": "Error al escanear el código de barras"
   }
 }

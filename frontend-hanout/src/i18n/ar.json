@@ -74,5 +74,15 @@
     "no_results": "لم يتم العثور على أي منتجات",
     "result_one": "نتيجة",
     "result_many": "نتائج"
+  },
+  "scanner": {
+    "loading": "جار التحميل...",
+    "permission_denied": "تم رفض إذن الكاميرا",
+    "cancel": "إلغاء",
+    "product_not_found": "منتج غير موجود",
+    "product_not_found_desc": "هذا المنتج غير موجود في الكتالوج",
+    "item_added": "تم إضافة الصنف",
+    "error": "خطأ",
+    "scan_error": "خطأ في مسح شفرة الباركود"
   }
 }
