@@ -15,28 +15,7 @@ import { useRTL } from '../hooks/useRTL'
 import { formatCurrency } from '../i18n'
 import { BarcodeScanner } from '../components/ui/BarcodeScanner'
 import { saleService } from '../services/saleService'
-
-interface CartItem {
-  productId: string
-  productName: string
-  quantity: number
-  price: number
-}
-
-// Product mock - would come from API in production
-interface Product {
-  id: string
-  name: string
-  price: number
-  barcode: string
-}
-
-const MOCK_PRODUCTS: Product[] = [
-  { id: 'p001', name: 'Mint Tea (Atay)', price: 5, barcode: '123456789012' },
-  { id: 'p002', name: 'Harissa Paste', price: 25, barcode: '234567890123' },
-  { id: 'p003', name: 'Olives', price: 15, barcode: '345678901234' },
-  { id: 'p004', name: 'Spices Mix', price: 30, barcode: '456789012345' },
-]
+import { productService } from '../services/productService'
 
 interface SaleItem {
   productId: string
@@ -55,6 +34,13 @@ interface SaleData {
   status: string
   total: Decimal
   createdAt: Date
+}
+
+interface CartItem {
+  productId: string
+  productName: string
+  quantity: number
+  price: number
 }
 
 export function OSScreen() {
@@ -104,9 +90,9 @@ export function OSScreen() {
     setIsScanning(true)
 
     try {
-      const product = MOCK_PRODUCTS.find(p => p.barcode === barcode)
+      const { product, error } = await productService.findByBarcode(barcode)
 
-      if (!product) {
+      if (error || !product) {
         Alert.alert(
           t('scanner.product_not_found') || 'Produit non trouvé',
           t('scanner.product_not_found_desc') || 'Ce produit n\'existe pas dans le catalogue',
