@@ -69,5 +69,10 @@
     "product": "المنتج",
     "price": "السعر",
     "add_item": "إضافة منتج"
+  },
+  "search": {
+    "no_results": "لم يتم العثور على أي منتجات",
+    "result_one": "نتيجة",
+    "result_many": "نتائج"
   }
 }

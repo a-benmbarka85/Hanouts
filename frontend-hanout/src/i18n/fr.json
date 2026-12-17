@@ -69,5 +69,10 @@
     "product": "Produit",
     "price": "Prix",
     "add_item": "Ajouter un article"
+  },
+  "search": {
+    "no_results": "Aucun produit trouvé",
+    "result_one": "résultat",
+    "result_many": "résultats"
   }
 }
