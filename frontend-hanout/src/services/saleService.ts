@@ -124,6 +124,10 @@ export class SaleService {
       throw new Error('NO_ACTIVE_SALE')
     }
 
+    if (quantity <= 0) {
+      throw new Error('INVALID_QUANTITY')
+    }
+
     const unitPrice = price instanceof Decimal ? price : new Decimal(price)
     const item: CartItem = {
       productId,
@@ -155,6 +159,10 @@ export class SaleService {
   async updateQuantity(itemIndex: number, newQuantity: number): Promise<Sale> {
     if (!this.currentSale || itemIndex < 0 || itemIndex >= this.currentSale.items.length) {
       throw new Error('INVALID_ITEM_INDEX')
+    }
+
+    if (newQuantity <= 0) {
+      throw new Error('INVALID_QUANTITY')
     }
 
     const item = this.currentSale.items[itemIndex]

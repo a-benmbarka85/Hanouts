@@ -42,7 +42,11 @@ export function ProductCard({
       accessibilityRole="button"
       accessibilityLabel={`${name}, ${priceStr}`}>
       <View style={styles.imageContainer}>
-        <Text style={styles.productIcon}>📦</Text>
+        <Pressable
+          accessibilityLabel={t('search.add_product')}
+          accessibilityRole="button">
+          <Text aria-hidden style={styles.productIcon}>📦</Text>
+        </Pressable>
       </View>
 
       <View style={styles.infoContainer}>
