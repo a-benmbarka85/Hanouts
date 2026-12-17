@@ -13,6 +13,7 @@ import { DebtCard } from '../components/ui/DebtCard'
 import { CustomerList } from '../features/customers/CustomerList'
 import { useRTL } from '../hooks/useRTL'
 import { formatCurrency } from '../i18n'
+import { colors } from '../theme/colors'
 import { BarcodeScanner } from '../components/ui/BarcodeScanner'
 import { saleService } from '../services/saleService'
 import { productService } from '../services/productService'
@@ -251,7 +252,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FAFAF5',
   },
   header: {
-    backgroundColor: '#0F7661',
+    backgroundColor: colors.primary,
     padding: 16,
     alignItems: 'center',
   },
@@ -273,9 +274,9 @@ const styles = StyleSheet.create({
   },
   scanButton: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderWidth: 2,
-    borderColor: '#0F7661',
+    borderColor: colors.primary,
     borderRadius: 8,
     paddingVertical: 12,
     minHeight: 48,
@@ -284,14 +285,14 @@ const styles = StyleSheet.create({
   },
   scanText: {
     fontSize: 16,
-    color: '#0F7661',
+    color: colors.primary,
     fontWeight: '600',
   },
   inputButton: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderWidth: 2,
-    borderColor: '#0F7661',
+    borderColor: colors.primary,
     borderRadius: 8,
     paddingVertical: 12,
     minHeight: 48,
@@ -300,28 +301,28 @@ const styles = StyleSheet.create({
   },
   inputText: {
     fontSize: 16,
-    color: '#0F7661',
+    color: colors.primary,
     fontWeight: '600',
   },
   manualInput: {
     padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderRadius: 8,
     gap: 12,
     marginHorizontal: 16,
     marginTop: 16,
   },
   input: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderWidth: 1,
-    borderColor: '#E5E0D8',
+    borderColor: colors.border,
     borderRadius: 8,
     padding: 12,
     fontSize: 16,
     minHeight: 48,
   },
   addButton: {
-    backgroundColor: '#0F7661',
+    backgroundColor: colors.primary,
     borderRadius: 8,
     paddingVertical: 12,
     minHeight: 48,
@@ -335,7 +336,7 @@ const styles = StyleSheet.create({
   },
   cartPreview: {
     padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
   },
   cartTitle: {
     fontSize: 16,
@@ -352,16 +353,16 @@ const styles = StyleSheet.create({
   },
   cartItemName: {
     fontSize: 14,
-    color: '#1F2937',
+    color: colors.text,
     flex: 1,
   },
   cartItemPrice: {
     fontSize: 14,
-    color: '#6B7280',
+    color: colors.textMuted,
   },
   actions: {
     padding: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
   },
   scannerContainer: {
     flex: 1,
