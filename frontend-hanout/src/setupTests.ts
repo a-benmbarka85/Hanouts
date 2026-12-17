@@ -102,3 +102,8 @@ jest.mock('react-native/Libraries/Animated/NativeAnimatedHelper', () => ({}))
 // Suppress console warnings in tests
 jest.spyOn(console, 'warn').mockImplementation(() => {})
 jest.spyOn(console, 'error').mockImplementation(() => {})
+
+// Cleanup after all tests to prevent timer leaks
+afterAll(() => {
+  jest.useRealTimers()
+})
