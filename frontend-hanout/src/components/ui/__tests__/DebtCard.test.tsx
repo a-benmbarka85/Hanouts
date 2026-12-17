@@ -33,7 +33,7 @@ describe('DebtCard', () => {
         />
       )
 
-      expect(getByText('Phone: +212 6 12 34 56 78')).toBeTruthy()
+      expect(getByText('Teléfono: +212 6 12 34 56 78')).toBeTruthy()
     })
 
     it('should display current debt correctly', () => {
@@ -47,7 +47,7 @@ describe('DebtCard', () => {
         />
       )
 
-      expect(getByText('current_debt')).toBeTruthy()
+      expect(getByText('Deuda Actual')).toBeTruthy()
     })
 
     it('should calculate available credit correctly', () => {
@@ -61,7 +61,7 @@ describe('DebtCard', () => {
         />
       )
 
-      expect(getByText('available_credit')).toBeTruthy()
+      expect(getByText('Crédito Disponible')).toBeTruthy()
     })
   })
 
@@ -77,7 +77,7 @@ describe('DebtCard', () => {
         />
       )
 
-      expect(getByText('active')).toBeTruthy()
+      expect(getByText('Activo')).toBeTruthy()
     })
 
     it('should show amber color for pending status', () => {
@@ -91,7 +91,7 @@ describe('DebtCard', () => {
         />
       )
 
-      expect(getByText('pending')).toBeTruthy()
+      expect(getByText('Pendiente')).toBeTruthy()
     })
 
     it('should show red color for overdue status', () => {
@@ -105,7 +105,7 @@ describe('DebtCard', () => {
         />
       )
 
-      expect(getByText('overdue')).toBeTruthy()
+      expect(getByText('Vencido')).toBeTruthy()
     })
   })
 
