@@ -1,0 +1,43 @@
+# Dependencies
+node_modules/
+
+# Production
+dist/
+build/
+*.next/
+
+# Expo
+.expo/
+*.expo/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Coverage
+coverage/
+*.lcov
+
+# Cache
+.cache/
+.parrot-cache/
+
+# Temp files
+Apoyo/
+*.tmp
+*.temp
