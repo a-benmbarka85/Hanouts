@@ -4,20 +4,57 @@
  * WCAG 2.2 AA Compliant, RTL Support
  */
 
-import { View, Text, StyleSheet, Pressable, FlatList, TextInput, ScrollView } from 'react-native'
+import { View, Text, StyleSheet, Pressable, FlatList, TextInput, ScrollView, Modal, Alert, ActivityIndicator } from 'react-native'
 import { useState, useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
+import { Decimal } from 'decimal.js'
 import { PaymentButton } from '../components/ui/PaymentButton'
 import { DebtCard } from '../components/ui/DebtCard'
 import { CustomerList } from '../features/customers/CustomerList'
 import { useRTL } from '../hooks/useRTL'
 import { formatCurrency } from '../i18n'
+import { BarcodeScanner } from '../components/ui/BarcodeScanner'
+import { saleService } from '../services/saleService'
 
 interface CartItem {
   productId: string
   productName: string
   quantity: number
   price: number
+}
+
+// Product mock - would come from API in production
+interface Product {
+  id: string
+  name: string
+  price: number
+  barcode: string
+}
+
+const MOCK_PRODUCTS: Product[] = [
+  { id: 'p001', name: 'Mint Tea (Atay)', price: 5, barcode: '123456789012' },
+  { id: 'p002', name: 'Harissa Paste', price: 25, barcode: '234567890123' },
+  { id: 'p003', name: 'Olives', price: 15, barcode: '345678901234' },
+  { id: 'p004', name: 'Spices Mix', price: 30, barcode: '456789012345' },
+]
+
+interface SaleItem {
+  productId: string
+  productName: string
+  quantity: Decimal | number
+  unitPrice: Decimal | number
+  total: Decimal
+}
+
+interface SaleData {
+  id: string
+  tenantId: string
+  cashierId: string
+  customerName?: string
+  items: SaleItem[]
+  status: string
+  total: Decimal
+  createdAt: Date
 }
 
 export function OSScreen() {
@@ -27,8 +64,28 @@ export function OSScreen() {
   const [isManualInput, setIsManualInput] = useState(false)
   const [manualProduct, setManualProduct] = useState('')
   const [manualPrice, setManualPrice] = useState('')
+  const [isScannerVisible, setIsScannerVisible] = useState(false)
+  const [isScanning, setIsScanning] = useState(false)
   const { t } = useTranslation()
   const { isRTL: rtlMode, directionStyle } = useRTL()
+
+  useEffect(() => {
+    saleService.subscribe((sale) => {
+      if (sale?.items && sale.items.length > 0) {
+        const items = sale.items.map(i => {
+          const qtyValue = i.quantity as any
+          const priceValue = i.unitPrice as any
+          return {
+            productId: i.productId,
+            productName: i.productName,
+            quantity: qtyValue.toNumber ? qtyValue.toNumber() : Number(qtyValue),
+            price: priceValue.toNumber ? priceValue.toNumber() : Number(priceValue),
+          }
+        })
+        setCart(items)
+      }
+    })
+  }, [])
 
   const handleAddDebt = (customerId: string) => {
     // Open debt modal
@@ -39,7 +96,51 @@ export function OSScreen() {
   }
 
   const handleScanItem = () => {
-    // Open camera scanner
+    setIsScannerVisible(true)
+  }
+
+  const handleBarcodeScanned = async (barcode: string) => {
+    setIsScannerVisible(false)
+    setIsScanning(true)
+
+    try {
+      const product = MOCK_PRODUCTS.find(p => p.barcode === barcode)
+
+      if (!product) {
+        Alert.alert(
+          t('scanner.product_not_found') || 'Produit non trouvé',
+          t('scanner.product_not_found_desc') || 'Ce produit n\'existe pas dans le catalogue',
+          [{ text: 'OK' }]
+        )
+        setIsScanning(false)
+        return
+      }
+
+      await saleService.addItem(
+        product.id,
+        product.name,
+        new Decimal(product.price),
+        1
+      )
+
+      Alert.alert(
+        t('scanner.item_added') || 'Article ajouté',
+        `${product.name} - ${formatCurrency(product.price)}`,
+        [{ text: 'OK' }]
+      )
+    } catch (error) {
+      console.error('Scan error:', error)
+      Alert.alert(
+        t('scanner.error') || 'Erreur',
+        t('scanner.scan_error') || 'Erreur lors du scan du code-barres'
+      )
+    } finally {
+      setIsScanning(false)
+    }
+  }
+
+  const handleScannerCancel = () => {
+    setIsScannerVisible(false)
   }
 
   const handleManualInput = () => {
@@ -145,6 +246,15 @@ export function OSScreen() {
         onAddDebt={handleAddDebt}
         onPayment={handlePayment}
       />
+
+      <Modal visible={isScannerVisible} animationType="slide" transparent={false}>
+        <View style={styles.scannerContainer}>
+          <BarcodeScanner
+            onBarcodeScanned={handleBarcodeScanned}
+            onCancel={handleScannerCancel}
+          />
+        </View>
+      </Modal>
     </View>
   )
 }
@@ -266,5 +376,8 @@ const styles = StyleSheet.create({
   actions: {
     padding: 16,
     backgroundColor: '#FFFFFF',
+  },
+  scannerContainer: {
+    flex: 1,
   },
 })

@@ -15,6 +15,26 @@ export interface CartItem {
   total: Decimal
 }
 
+interface SerializedCartItem {
+  productId: string
+  productName: string
+  quantity: number
+  unitPrice: string | number
+  total: string | number
+}
+
+interface SerializedSale {
+  id: string
+  tenantId: string
+  cashierId: string
+  customerName?: string
+  items: SerializedCartItem[]
+  status: string
+  total: string | number
+  createdAt: string
+  completedAt?: string
+}
+
 export interface Sale {
   id: string
   tenantId: string
@@ -41,10 +61,11 @@ export class SaleService {
     try {
       const stored = await AsyncStorage.getItem(SALE_STATE_KEY)
       if (stored) {
-        const data = JSON.parse(stored)
+        const data: SerializedSale = JSON.parse(stored)
+        const status: Sale['status'] = data.status as Sale['status']
         this.currentSale = {
           ...data,
-          items: data.items.map((item: any) => ({
+          items: data.items.map((item) => ({
             ...item,
             unitPrice: new Decimal(item.unitPrice),
             total: new Decimal(item.total),
@@ -52,6 +73,7 @@ export class SaleService {
           total: new Decimal(data.total),
           createdAt: new Date(data.createdAt),
           completedAt: data.completedAt ? new Date(data.completedAt) : undefined,
+          status,
         }
       }
     } catch (error) {
@@ -102,6 +124,10 @@ export class SaleService {
       throw new Error('NO_ACTIVE_SALE')
     }
 
+    if (quantity <= 0) {
+      throw new Error('INVALID_QUANTITY')
+    }
+
     const unitPrice = price instanceof Decimal ? price : new Decimal(price)
     const item: CartItem = {
       productId,
@@ -133,6 +159,10 @@ export class SaleService {
   async updateQuantity(itemIndex: number, newQuantity: number): Promise<Sale> {
     if (!this.currentSale || itemIndex < 0 || itemIndex >= this.currentSale.items.length) {
       throw new Error('INVALID_ITEM_INDEX')
+    }
+
+    if (newQuantity <= 0) {
+      throw new Error('INVALID_QUANTITY')
     }
 
     const item = this.currentSale.items[itemIndex]
