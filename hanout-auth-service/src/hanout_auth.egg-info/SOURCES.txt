@@ -1,0 +1,10 @@
+pyproject.toml
+setup.py
+src/hanout_auth.egg-info/PKG-INFO
+src/hanout_auth.egg-info/SOURCES.txt
+src/hanout_auth.egg-info/dependency_links.txt
+src/hanout_auth.egg-info/requires.txt
+src/hanout_auth.egg-info/top_level.txt
+src/ports/UserRepository.py
+src/ports/__init__.py
+src/ports/domain_events.py

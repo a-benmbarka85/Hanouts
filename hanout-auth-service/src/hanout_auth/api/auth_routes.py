@@ -18,8 +18,8 @@ from hanout_auth.application.commands.Login import LoginCommand, LoginHandler
 from hanout_auth.application.commands.BiometricCmd import BiometricRegisterCommand, BiometricRegisterHandler
 from hanout_auth.application.commands.PinCommand import PinVerifyCommand, PinVerifyHandler
 from hanout_auth.application.commands.RefreshToken import RefreshTokenCommand, RefreshTokenHandler
-from hanout_auth.infrastructure.security.JWTService import JWTService
 from hanout_auth.infrastructure.security.RateLimiter import RedisRateLimiter
+from hanout_auth.di import get_login_handler, get_pin_handler, get_biometric_handler, get_refresh_handler, get_rate_limiter
 
 
 router = APIRouter(prefix="/auth", tags=["authentication"])
@@ -113,27 +113,12 @@ class RefreshTokenResponse(BaseModel):
 
 # ==================== Dependencies ====================
 
-def get_rate_limiter() -> RedisRateLimiter:
-    """Get rate limiter instance"""
-    return RedisRateLimiter(prefix="auth:login")
-
-
-def get_jwt_service() -> JWTService:
-    """Get JWT service instance"""
-    return JWTService(
-        secret_key=os.getenv("SECRET_KEY") or os.environ["SECRET_KEY"],  # TODO: Load from env
-        access_token_expiry_minutes=15,
-        refresh_token_expiry_days=7,
-    )
-
-
-# ==================== Endpoints ====================
 
 @router.post("/login", response_model=LoginResponse, status_code=status.HTTP_200_OK)
 async def login(
     request: Request,
     credentials: LoginRequest,
-    login_handler: LoginHandler = Depends(),
+    login_handler: LoginHandler = Depends(get_login_handler),
     rate_limiter: RedisRateLimiter = Depends(get_rate_limiter),
 ):
     """
@@ -191,7 +176,7 @@ async def login(
 @router.post("/pin", response_model=PinResponse)
 async def verify_pin(
     pin_cmd: PinVerifyCommand,
-    pin_handler: PinVerifyHandler = Depends(),
+    pin_handler: PinVerifyHandler = Depends(get_pin_handler),
 ):
     """
     Verify user PIN with rate limiting.
@@ -216,7 +201,7 @@ async def verify_pin(
 @router.post("/biometric/register", response_model=BiometricRegisterResponse)
 async def register_biometric(
     biometric_cmd: BiometricRegisterCommand,
-    biometric_handler: BiometricRegisterHandler = Depends(),
+    biometric_handler: BiometricRegisterHandler = Depends(get_biometric_handler),
 ):
     """
     Register biometric template for user.
@@ -239,7 +224,7 @@ async def register_biometric(
 @router.post("/refresh", response_model=RefreshTokenResponse)
 async def refresh_token(
     refresh_request: RefreshTokenRequest,
-    refresh_handler: RefreshTokenHandler = Depends(),
+    refresh_handler: RefreshTokenHandler = Depends(get_refresh_handler),
 ):
     """
     Refresh access token using refresh token.

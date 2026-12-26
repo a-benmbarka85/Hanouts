@@ -1,0 +1,8 @@
+[mutmut]
+runner = ["pytest", "tests/unit"]
+tests_dir = "tests/unit"
+base_path = "."
+exclude = ["tests/", "venv/", "build/", "dist/", "htmlcov/", ".pytest_cache/"]
+runner_command = "pytest {test_file} {test_function} -x --tb=short"
+timeout = 30
+use_patchdiff = true

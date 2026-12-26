@@ -41,3 +41,9 @@ coverage/
 Apoyo/
 *.tmp
 *.temp
+
+# SQLite checkpoints (for LangGraph)
+*.db
+
+# Memory files (intentionally NOT added to git - sensitive context)
+.claude/memory.json

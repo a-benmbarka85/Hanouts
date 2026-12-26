@@ -11,15 +11,11 @@ import { randomUUID } from 'crypto'
 import { FindProductByBarcodeHandler } from '../application/FindProductByBarcode'
 import { ProductRepository } from '../ports/ProductRepository'
 import { RateLimitPlugin } from '../infrastructure/RateLimitPlugin'
+import { config } from '../lib/config'
 
 // Input validation schemas
 const BarcodeParamsSchema = z.object({
   barcode: z.string().min(1).max(50),
-})
-
-const TenantHeaderSchema = z.object({
-  'x-tenant-id': z.string().uuid(),
-  'x-request-id': z.string().uuid().optional(),
 })
 
 export async function registerProductRoutes(
@@ -29,10 +25,10 @@ export async function registerProductRoutes(
     productRepo: ProductRepository
   }
 ) {
-  // Apply rate limiting plugin
+  // Apply rate limiting plugin from config
   app.register(RateLimitPlugin, {
-    max: 30,
-    windowMs: 60000, // 30 requests per minute
+    max: config.rateLimit.max,
+    windowMs: config.rateLimit.windowMs,
   })
 
   // POST /products/barcode/{barcode} - Find by barcode with SKU fallback
@@ -40,106 +36,73 @@ export async function registerProductRoutes(
     // Generate request ID if not provided (for tracing)
     const requestId = (request.headers['x-request-id'] as string) || randomUUID()
 
-    // Add security headers
-    reply.headers({
-      'X-Request-ID': requestId,
-      'X-Content-Type-Options': 'nosniff',
-      'X-Frame-Options': 'DENY',
-      'X-XSS-Protection': '1; mode=block',
-      'Strict-Transport-Security': 'max-age=31536000; includeSubDomains; preload',
-      'Content-Security-Policy': "default-src 'self'",
-    })
-
-    try {
-      // Validate tenant ID header (required for tenant isolation)
-      const tenantHeader = TenantHeaderSchema.safeParse({
-        'x-tenant-id': request.headers['x-tenant-id'] as string,
-        'x-request-id': request.headers['x-request-id'] as string | undefined,
-      })
-
-      if (!tenantHeader.success) {
-        return reply.status(400).send({
-          error: 'VALIDATION_ERROR',
-          message: 'Missing or invalid x-tenant-id header (must be a valid UUID)',
-        })
-      }
-
-      const tenantId = tenantHeader.data['x-tenant-id']
-
-      // Validate barcode parameter
-      const params = request.params as { barcode: string }
-      const paramsValidation = BarcodeParamsSchema.safeParse({ barcode: params.barcode })
-
-      if (!paramsValidation.success) {
-        return reply.status(400).send({
-          error: 'INVALID_BARCODE',
-          message: 'Barcode must be between 1 and 50 characters',
-        })
-      }
-
-      const barcode = paramsValidation.data.barcode
-
-      // Audit log: search attempt
-      console.log(JSON.stringify({
-        timestamp: new Date().toISOString(),
-        eventId: requestId,
-        type: 'ProductLookupAttempt',
-        path: `/products/barcode/${barcode}`,
-        tenantId,
-        method: request.method,
-        ip: request.ip,
-      }))
-
-      // Execute query
-      const product = await handlers.findByBarcode.handle({
-        barcode,
-        tenantId,
-      })
-
-      if (!product) {
-        // Audit log: not found
-        console.log(JSON.stringify({
-          timestamp: new Date().toISOString(),
-          eventId: randomUUID(),
-          type: 'ProductLookupResult',
-          path: `/products/barcode/${barcode}`,
-          tenantId,
-          found: false,
-        }))
-
-        return reply.status(404).send({
-          error: 'PRODUCT_NOT_FOUND',
-          message: `Product with barcode ${barcode} not found`,
-        })
-      }
-
-      // Audit log: success
-      console.log(JSON.stringify({
-        timestamp: new Date().toISOString(),
-        eventId: randomUUID(),
-        type: 'ProductLookupResult',
-        path: `/products/barcode/${barcode}`,
-        tenantId,
-        found: true,
-        productId: product.id,
-      }))
-
-      return reply.send(product)
-    } catch (error) {
-      // Generic error handling (no stack traces in production)
-      if (error instanceof z.ZodError) {
-        return reply.status(400).send({
-          error: 'VALIDATION_ERROR',
-          message: error.errors[0].message,
-        })
-      }
-
-      console.error('Product lookup error:', error)
-
-      return reply.status(500).send({
-        error: 'INTERNAL_ERROR',
-        message: 'An unexpected error occurred',
+    // Extract tenantId from authenticated user with validation
+    const userTenantId = ((request as any).user as { tenantId?: string }).tenantId
+    if (!userTenantId) {
+      return reply.status(401).send({
+        error: 'UNAUTHORIZED',
+        message: 'Missing or invalid tenantId in user context',
       })
     }
+    const tenantId = userTenantId
+
+    // Validate barcode parameter
+    const params = request.params as { barcode: string }
+    const paramsValidation = BarcodeParamsSchema.safeParse({ barcode: params.barcode })
+
+    if (!paramsValidation.success) {
+      return reply.status(400).send({
+        error: 'INVALID_BARCODE',
+        message: 'Barcode must be between 1 and 50 characters',
+      })
+    }
+
+    const barcode = paramsValidation.data.barcode
+
+    // Audit log: search attempt
+    request.log.info({
+      event: 'ProductLookupAttempt',
+      tenantId,
+      userId: (request as { userId?: string }).userId,
+      requestId,
+      path: `/products/barcode/${barcode}`,
+      method: request.method,
+    }, 'Product lookup attempt')
+
+    // Execute query
+    const product = await handlers.findByBarcode.handle({
+      barcode,
+      tenantId,
+    })
+
+    if (!product) {
+      // Audit log: not found
+      request.log.info({
+        event: 'ProductLookupResult',
+        tenantId,
+        userId: (request as { userId?: string }).userId,
+        requestId,
+        path: `/products/barcode/${barcode}`,
+        found: false,
+      }, 'Product lookup result - not found')
+
+      return reply.status(404).send({
+        error: 'PRODUCT_NOT_FOUND',
+        message: `Product with barcode ${barcode} not found`,
+      })
+    }
+
+    // Audit log: success
+    request.log.info({
+      event: 'ProductLookupResult',
+      tenantId,
+      userId: (request as { userId?: string }).userId,
+      requestId,
+      path: `/products/barcode/${barcode}`,
+      found: true,
+      productId: product.id,
+    }, 'Product lookup result - success')
+
+    return reply.send(product)
   })
 }

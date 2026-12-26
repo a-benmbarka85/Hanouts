@@ -1,0 +1,128 @@
+// Auth Service Schema - TypeScript Version with Full Feature Set
+// PostgreSQL + UUID v7 (uuid-ossp extension) + pgcrypto
+// Compatible with Prisma 5.x
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Tenant abstraction for multi-tenancy
+model Tenant {
+  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  name      String   @db.VarChar(255)
+  domain    String   @unique @db.VarChar(255)
+
+  users     User[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([domain])
+}
+
+// Users with encrypted password hash and RLS support
+// ASVS L3 compliance: tenant isolation, audit trail, PIN, biometric
+model User {
+  id              String       @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenantId        String       @db.Uuid
+  email           String       @unique @db.Citext
+  passwordHash    String       @db.Text @map("password_hash")
+  role            UserRole     @default(CASHIER)
+  status          UserStatus   @default(ACTIVE)
+  lastLoginAt     DateTime?    @db.Timestamptz @map("last_login_at")
+  failedLogins    Int          @default(0) @map("failed_login_attempts")
+  createdAt       DateTime     @default(now()) @map("created_at")
+  updatedAt       DateTime     @updatedAt @map("updated_at")
+  lockedUntil     DateTime?    @db.Timestamptz @map("locked_until")
+  lockReason      String?      @db.VarChar(100) @map("lock_reason")
+  pinHash         String?      @db.Text @map("pin")
+  biometricEnabled Boolean     @default(false) @map("biometric_enabled")
+  biometricTemplate String?    @db.Text @map("biometric_template")
+  deviceFingerprint String?    @db.Text @map("device_fingerprint")
+
+  tenant          Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  refreshTokens   RefreshToken[]
+
+  @@index([tenantId, role])
+  @@index([email], type: Hash)
+  @@index([tenantId, status])
+  @@map("users")
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  CASHIER
+  AUDITOR
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+// Refresh Tokens with rotation support
+model RefreshToken {
+  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId    String   @db.Uuid @map("user_id")
+  tokenHash String   @db.Text @map("token_hash")
+  expiresAt DateTime @db.Timestamptz @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  revokedAt DateTime? @db.Timestamptz @map("revoked_at")
+
+  user      User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([tokenHash], type: Hash)
+  @@map("refresh_tokens")
+}
+
+// Audit Events - Parte del Event Store para CQRS
+// Estructura append-only para auditoría inmutable
+model AuditEvent {
+  id         String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  userId     String?  @db.Uuid @map("user_id")
+  action     String   @db.VarChar(100)
+  resource   String?  @db.VarChar(100)
+  resourceId String?  @db.Uuid @map("resource_id")
+  ipAddress  String?  @db.Inet @map("ip_address")
+  userAgent  String?  @db.Text @map("user_agent")
+  metadata   Json?    @db.JsonB
+
+  tenantId   String   @db.Uuid
+
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, action])
+  @@index([tenantId, userId])
+  @@index([createdAt])
+  @@index([action, resource])
+  @@map("audit_events")
+}
+
+// Event Store genérico para Auth Service
+// Usado para publish-subscribe entre bounded contexts
+model EventStore {
+  id         String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  streamId   String   @db.VarChar(255)
+  eventType  String   @db.VarChar(100) @map("type")
+  eventData  Json     @db.JsonB @map("data")
+  version    Int      @default(1)
+  eventId    String   @db.Uuid @map("event_id")
+  timestamp  DateTime @db.Timestamptz @map("timestamp")
+  tenantId   String?  @db.Uuid @map("tenant_id")
+
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([streamId, version])
+  @@index([tenantId, streamId])
+  @@index([eventType])
+  @@index([timestamp])
+  @@unique([streamId, version], name: "unique_stream_version")
+  @@map("events")
+}

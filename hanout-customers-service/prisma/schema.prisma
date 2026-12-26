@@ -1,0 +1,143 @@
+// Customers Service Schema - CQRS + Event Store + Security
+// PostgreSQL + UUID v7 (uuid-ossp extension) + pgcrypto
+
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Extensions
+extension uuidOssp {
+  extensions = [uuid-ossp]
+}
+
+extension pgcrypto {
+  extensions = [pgcrypto]
+}
+
+// Customer aggregate root
+model Customer {
+  id          String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenantId    String   @db.Uuid
+  name        String   @db.VarChar(255)
+  phone       String?  @db.VarChar(20)
+  email       String?  @db.Citext
+  creditLimit Decimal  @db.Decimal(12, 2) @default(0)
+  currentDebt Decimal @db.Decimal(12, 2) @default(0)
+  status      CustomerStatus @default(ACTIVE)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relationships
+  debts       Debt[]
+  payments    Payment[]
+  events      EventStore[] @relation("CustomerEvents")
+
+  // Índices críticos para POS operativo
+  @@index([tenantId])
+  @@index([name], type: Gin)
+  @@index([phone], type: Hash)
+  @@map("customers")
+}
+
+enum CustomerStatus {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+  SUSPENDED
+}
+
+// Debt entity with check constraints
+model Debt {
+  id          String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  customerId  String   @db.Uuid
+  amount      Decimal  @db.Decimal(12, 2)
+  status      DebtStatus @default(PENDING)
+  description String?  @db.Text
+  dueDate     DateTime?
+  createdAt   DateTime @default(now())
+  settledAt   DateTime?
+
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  // Índices
+  @@index([customerId])
+  @@index([status])
+  @@index([dueDate])
+  @@map("debts")
+}
+
+enum DebtStatus {
+  PENDING
+  PAID
+  OVERDUE
+  CANCELLED
+}
+
+// Payments with validation
+model Payment {
+  id          String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  customerId  String   @db.Uuid
+  amount      Decimal  @db.Decimal(12, 2)
+  method      PaymentMethod
+  reference   String?  @db.VarChar(100)
+  notes       String?  @db.Text
+
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  createdAt   DateTime @default(now())
+
+  // Índices
+  @@index([customerId])
+  @@index([method])
+  @@map("payments")
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  MOBILE
+  BANK_TRANSFER
+}
+
+// Event Store para Customer Context
+// CQRS: write model con eventos persistidos
+model EventStore {
+  id             String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  streamId       String   @db.VarChar(255)
+  eventType      String   @db.VarChar(100)
+  eventData      Json     @db.JsonB
+  encryptedPayload Bytes?  @db.Bytea
+
+  version        Int      @default(1)
+  tenantId       String   @db.Uuid
+  occurredAt     DateTime @default(now())
+
+  @@index([streamId, version])
+  @@index([tenantId, streamId])
+  @@index([eventType])
+  @@unique([streamId, version], name: "unique_stream_version")
+  @@map("customer_events")
+}
+
+// Projections table for read model
+model CustomerProjection {
+  id          String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  customerId  String   @unique @db.Uuid
+  totalDebt   Decimal  @db.Decimal(12, 2) @default(0)
+  totalPayments Decimal @db.Decimal(12, 2) @default(0)
+  lastEventAt DateTime?
+  version     Int @default(0)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([customerId])
+  @@map("customer_projections")
+}

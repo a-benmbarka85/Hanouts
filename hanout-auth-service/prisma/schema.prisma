@@ -1,0 +1,106 @@
+// Auth Service Schema - CQRS + Event Store + Security
+// PostgreSQL + UUID v7 (uuid-ossp extension) + pgcrypto
+// Note: Use dbgenerated() for UUID v7 default, set via trigger or application
+// Compatible with Prisma 5.x
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Tenant abstraction for multi-tenancy
+model Tenant {
+  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  name      String   @db.VarChar(255)
+  domain    String   @unique @db.VarChar(255)
+
+  users     User[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([domain])
+}
+
+// Users with encrypted password hash and RLS support
+model User {
+  id           String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenantId     String   @db.Uuid
+  email        String   @unique @db.Citext
+  passwordHash String   @db.Text // Argon2id hash (not encrypted)
+  role         UserRole @default(CASHIER)
+  status       UserStatus @default(ACTIVE)
+  lastLoginAt  DateTime?
+  failedLogins Int   @default(0)
+
+  tenant       Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Indices de uso frecuente
+  @@index([tenantId, role])
+  @@index([email], type: Hash) // Hash index for case-insensitive lookup
+  @@map("users")
+}
+
+enum UserRole {
+  ADMIN
+  MANAGER
+  CASHIER
+  AUDITOR
+}
+
+enum UserStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+// Audit Events - Parte del Event Store para CQRS
+// Estructura append-only para auditoría inmutable
+model AuditEvent {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String?  @db.Uuid
+  action    String   @db.VarChar(100)
+  resource  String?  @db.VarChar(100)
+  resourceId String? @db.Uuid
+  ipAddress String?  @db.Inet
+  userAgent String?  @db.Text
+  metadata  Json?    @db.JsonB
+
+  tenantId  String   @db.Uuid
+
+  createdAt DateTime @default(now())
+
+  // Indexes para consultas de auditoría
+  @@index([tenantId, action])
+  @@index([tenantId, userId])
+  @@index([createdAt])
+  @@index([action, resource])
+  @@map("audit_events")
+}
+
+// Event Store genérico para Auth Service
+// Usado para publish-subscribe entre bounded contexts
+model EventStore {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  streamId  String   @db.VarChar(255) // customer-123, auth-456
+  eventType String   @db.VarChar(100)
+  eventData Json     @db.JsonB
+  version   Int      @default(1)
+
+  tenantId  String   @db.Uuid
+
+  createdAt DateTime @default(now())
+
+  @@index([streamId, version])
+  @@index([tenantId, streamId])
+  @@index([eventType])
+  @@index([createdAt])
+  @@unique([streamId, version], name: "unique_stream_version")
+  @@map("events")
+}

@@ -1,0 +1,132 @@
+// Sales Service Schema - CQRS + Event Store + Security
+// PostgreSQL + UUID v7 (uuid-ossp extension) + pgcrypto
+
+generator client {
+  provider = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Extensions
+extension uuidOssp {
+  extensions = [uuid-ossp]
+}
+
+extension pgcrypto {
+  extensions = [pgcrypto]
+}
+
+// Sales aggregate with state machine
+model Sale {
+  id          String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenantId    String   @db.Uuid
+  cashierId   String   @db.Uuid
+  totalAmount Decimal  @db.Decimal(12, 2) @default(0)
+  status      SaleStatus @default(OPEN)
+  paymentMethod PaymentMethod?
+
+  createdAt   DateTime @default(now())
+  completedAt DateTime?
+
+  items       SaleItem[]
+
+  // Índices críticos para POS en tiempo real
+  @@index([tenantId, status])
+  @@index([cashierId])
+  @@map("sales")
+}
+
+enum SaleStatus {
+  OPEN
+  PENDING
+  COMPLETED
+  CANCELED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CASH
+  CARD
+  MOBILE
+  BANK_TRANSFER
+}
+
+// Sale items con reference to product
+model SaleItem {
+  id         String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  saleId     String   @db.Uuid
+  productId  String   @db.Uuid
+  quantity   Int      @default(1)
+  price      Decimal  @db.Decimal(12, 2)
+  totalPrice Decimal  @db.Decimal(12, 2) // quantity * price
+
+  sale       Sale @relation(fields: [saleId], references: [id], onDelete: Cascade)
+
+  // Índices
+  @@index([saleId])
+  @@map("sale_items")
+}
+
+// Cash sessions with integrity constraints
+model CashSession {
+  id           String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  tenantId     String   @db.Uuid
+  cashierId    String   @db.Uuid
+  startTime    DateTime @default(now())
+  endTime      DateTime?
+  expectedCount Decimal @db.Decimal(12, 2) @default(0)
+  actualCount   Decimal @db.Decimal(12, 2) @default(0)
+
+  status       SessionStatus @default(OPEN)
+
+  createdAt    DateTime @default(now())
+  closedAt     DateTime?
+
+  // Índices
+  @@index([tenantId, status])
+  @@index([cashierId])
+  @@map("cash_sessions")
+}
+
+enum SessionStatus {
+  OPEN
+  CLOSED
+  DISPUTED
+}
+
+// Event Store para Sales Events (CQRS write model)
+model EventStore {
+  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  streamId  String   @db.VarChar(255)
+  eventType String   @db.VarChar(100)
+  eventData Json     @db.JsonB
+  version   Int      @default(1)
+  tenantId  String   @db.Uuid
+  occurredAt DateTime @default(now())
+
+  @@index([streamId, version])
+  @@index([tenantId, streamId])
+  @@index([eventType])
+  @@unique([streamId, version], name: "unique_stream_version")
+  @@map("sale_events")
+}
+
+// Sale Projections (Read Model for reporting)
+model SaleProjection {
+  id          String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  saleId      String   @unique @db.Uuid
+  totalItems  Int      @default(0)
+  totalAmount Decimal  @db.Decimal(12, 2) @default(0)
+  status      SaleStatus @default(OPEN)
+  cashierId   String   @db.Uuid
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([cashierId])
+  @@map("sale_projections")
+}
