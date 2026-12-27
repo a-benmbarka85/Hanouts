@@ -1,0 +1,89 @@
+version: '3.9'
+
+services:
+  # Data Services
+  postgres:
+    image: postgres:16-alpine
+    container_name: hanout-postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: hanout_auth
+    volumes:
+      - hanout_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d hanout_auth"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - hanout-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: hanout-redis
+    command: redis-server --appendonly yes
+    volumes:
+      - hanout_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - hanout-network
+
+  # Backend Services
+  auth-service:
+    build:
+      context: .
+      dockerfile: hanout-auth-service-ts/Dockerfile
+    container_name: hanout-auth-service
+    ports:
+      - "7001:7001"
+    environment:
+      NODE_ENV: production
+      PORT: 7001
+      DATABASE_URL: postgresql://postgres:postgres@postgres:5432/hanout_auth?schema=public
+      REDIS_URL: redis://redis:6379
+      JWT_PRIVATE_KEY: '{"kty":"EC","x":"IS0uofUH5QVBrLh7LqjNbORr91FCnOhCLnPWW0Uq5eA","y":"SPx5rNc7slHZodnImCmcPu1qER-6ODM_YSpM4tUiCB0","crv":"P-256","d":"W6jxx8AoH72U3ZuPRnfw4NUiXD4Q-47fPmxWMN_HNd8"}'
+      JWT_PUBLIC_KEY: '{"kty":"EC","x":"IS0uofUH5QVBrLh7LqjNbORr91FCnOhCLnPWW0Uq5eA","y":"SPx5rNc7slHZodnImCmcPu1qER-6ODM_YSpM4tUiCB0","crv":"P-256"}'
+      CORS_ORIGINS: http://localhost:19000,http://localhost:8081,http://localhost:7002
+      ACCESS_TOKEN_EXPIRY_MINUTES: 15
+      REFRESH_TOKEN_EXPIRY_DAYS: 7
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - hanout-network
+
+  pos-gateway:
+    build:
+      context: .
+      dockerfile: hanout-pos-gateway/Dockerfile
+    container_name: hanout-pos-gateway
+    ports:
+      - "7000:7000"
+    environment:
+      NODE_ENV: production
+      PORT: 7000
+      HOST: 0.0.0.0
+      RATE_LIMIT_MAX: 30
+      RATE_LIMIT_WINDOW_MS: 60000
+      CORS_ORIGINS: http://localhost:19000,http://localhost:8081,http://localhost:7002
+      AUTH_SERVICE_URL: http://auth-service:7001
+    depends_on:
+      auth-service:
+        condition: service_healthy
+    networks:
+      - hanout-network
+
+volumes:
+  hanout_pg_data:
+  hanout_redis_data:
+
+networks:
+  hanout-network:
+    external: true

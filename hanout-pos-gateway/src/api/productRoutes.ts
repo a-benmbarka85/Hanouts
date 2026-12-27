@@ -6,17 +6,12 @@
  */
 
 import { FastifyInstance } from 'fastify'
-import { z } from 'zod'
 import { randomUUID } from 'crypto'
 import { FindProductByBarcodeHandler } from '../application/FindProductByBarcode'
 import { ProductRepository } from '../ports/ProductRepository'
 import { RateLimitPlugin } from '../infrastructure/RateLimitPlugin'
 import { config } from '../lib/config'
-
-// Input validation schemas
-const BarcodeParamsSchema = z.object({
-  barcode: z.string().min(1).max(50),
-})
+import { BarcodeParamsSchema } from '@hanout/shared-contracts'
 
 export async function registerProductRoutes(
   app: FastifyInstance,

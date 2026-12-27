@@ -1,5 +1,5 @@
 // Auth Service Schema - TypeScript Version with Full Feature Set
-// PostgreSQL + UUID v7 (uuid-ossp extension) + pgcrypto
+// PostgreSQL + UUID (uuid-ossp extension) + pgcrypto
 // Compatible with Prisma 5.x
 
 generator client {
@@ -13,7 +13,7 @@ datasource db {
 
 // Tenant abstraction for multi-tenancy
 model Tenant {
-  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  id        String   @id @default(uuid()) @db.Uuid
   name      String   @db.VarChar(255)
   domain    String   @unique @db.VarChar(255)
 
@@ -27,7 +27,7 @@ model Tenant {
 // Users with encrypted password hash and RLS support
 // ASVS L3 compliance: tenant isolation, audit trail, PIN, biometric
 model User {
-  id              String       @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  id              String       @id @default(uuid()) @db.Uuid
   tenantId        String       @db.Uuid
   email           String       @unique @db.Citext
   passwordHash    String       @db.Text @map("password_hash")
@@ -68,7 +68,7 @@ enum UserStatus {
 
 // Refresh Tokens with rotation support
 model RefreshToken {
-  id        String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  id        String   @id @default(uuid()) @db.Uuid
   userId    String   @db.Uuid @map("user_id")
   tokenHash String   @db.Text @map("token_hash")
   expiresAt DateTime @db.Timestamptz @map("expires_at")
@@ -85,7 +85,7 @@ model RefreshToken {
 // Audit Events - Parte del Event Store para CQRS
 // Estructura append-only para auditoría inmutable
 model AuditEvent {
-  id         String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  id         String   @id @default(uuid()) @db.Uuid
   userId     String?  @db.Uuid @map("user_id")
   action     String   @db.VarChar(100)
   resource   String?  @db.VarChar(100)
@@ -108,7 +108,7 @@ model AuditEvent {
 // Event Store genérico para Auth Service
 // Usado para publish-subscribe entre bounded contexts
 model EventStore {
-  id         String   @id @default(dbgenerated("uuid_generate_v7()")) @db.Uuid
+  id         String   @id @default(uuid()) @db.Uuid
   streamId   String   @db.VarChar(255)
   eventType  String   @db.VarChar(100) @map("type")
   eventData  Json     @db.JsonB @map("data")

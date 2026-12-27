@@ -93,7 +93,6 @@ const styles = StyleSheet.create({
   amount: {
     fontSize: 16,
     fontWeight: '700',
-    fontFamily: ' monospace',
   },
 })
 

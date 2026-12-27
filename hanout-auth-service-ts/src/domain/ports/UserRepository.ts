@@ -1,4 +1,5 @@
-import { User, UserRole, UserStatus } from "../entities/User"
+import { User } from "../entities/User"
+import type { UserRole } from "@hanout/shared-contracts"
 import { UserEvent } from "./EventStore"
 
 export interface UserRepository {
@@ -15,4 +16,5 @@ export interface TokenService {
   signRefreshToken(payload: { userId: string; tenantId: string }): Promise<string>
   verifyAccessToken(token: string): Promise<{ userId: string; tenantId: string; role: UserRole } | null>
   verifyRefreshToken(token: string): Promise<{ userId: string; tenantId: string } | null>
+  getJwks(): Promise<{ keys: Array<{ kty: string; x: string; y: string; crv: string; kid: string; use: string; alg: string }> }>
 }

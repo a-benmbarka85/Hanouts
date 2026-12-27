@@ -1,5 +1,5 @@
-import { SignJWT, jwtVerify, exportJWK } from "jose"
-import { UserRole } from "../../domain/entities/User"
+import { SignJWT, jwtVerify, exportJWK, importJWK } from "jose"
+import type { UserRole } from "@hanout/shared-contracts"
 import { TokenService } from "../../domain/ports/UserRepository"
 
 const ALGORITHM = "ES256"
@@ -10,11 +10,11 @@ export class JoseTokenService implements TokenService {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private publicKey: any
 
-  constructor(privateKeyPem: string, publicKeyPem: string) {
-    // Store keys as-is, bypassing strict jose type checking
-    // The jose library accepts string keys in PEM format with 'any' casting
-    this.privateKey = privateKeyPem as any
-    this.publicKey = publicKeyPem as any
+  constructor(privateKeyJwk: string, publicKeyJwk: string) {
+    const privJwk = JSON.parse(privateKeyJwk)
+    const pubJwk = JSON.parse(publicKeyJwk)
+    this.privateKey = importJWK(privJwk, ALGORITHM)
+    this.publicKey = importJWK(pubJwk, ALGORITHM)
   }
 
   async signAccessToken(payload: { userId: string; tenantId: string; role: UserRole }): Promise<string> {
@@ -26,7 +26,7 @@ export class JoseTokenService implements TokenService {
       exp: Math.floor(Date.now() / 1000) + 15 * 60,
     })
       .setProtectedHeader({ alg: ALGORITHM })
-      .sign(this.privateKey)
+      .sign(await this.privateKey)
   }
 
   async signRefreshToken(payload: { userId: string; tenantId: string }): Promise<string> {
@@ -37,12 +37,12 @@ export class JoseTokenService implements TokenService {
       exp: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60,
     })
       .setProtectedHeader({ alg: ALGORITHM })
-      .sign(this.privateKey)
+      .sign(await this.privateKey)
   }
 
   async verifyAccessToken(token: string): Promise<{ userId: string; tenantId: string; role: UserRole } | null> {
     try {
-      const { payload } = await jwtVerify(token, this.publicKey, {
+      const { payload } = await jwtVerify(token, await this.publicKey, {
         algorithms: [ALGORITHM],
       })
       return {
@@ -57,7 +57,7 @@ export class JoseTokenService implements TokenService {
 
   async verifyRefreshToken(token: string): Promise<{ userId: string; tenantId: string } | null> {
     try {
-      const { payload } = await jwtVerify(token, this.publicKey, {
+      const { payload } = await jwtVerify(token, await this.publicKey, {
         algorithms: [ALGORITHM],
       })
       return {
@@ -69,7 +69,15 @@ export class JoseTokenService implements TokenService {
     }
   }
 
-  async getJwks(): Promise<string> {
-    return JSON.stringify(await exportJWK(this.publicKey))
+  async getJwks(): Promise<{ keys: Array<{ kty: string; x: string; y: string; crv: string; kid: string; use: string; alg: string }> }> {
+    const jwk = await exportJWK(await this.publicKey)
+    return {
+      keys: [{
+        ...jwk as { kty: string; x: string; y: string; crv: string },
+        kid: 'hanout-key-1',
+        use: 'sig',
+        alg: 'ES256'
+      }]
+    }
   }
 }

@@ -5,15 +5,13 @@
  */
 
 import Fastify from 'fastify'
-import { PrismaClient } from '@prisma/client'
 import jwt from 'jsonwebtoken'
 import jwksRsa from 'jwks-rsa'
 import { registerProductRoutes } from './api/productRoutes'
 import { FindProductByBarcodeHandler } from './application/FindProductByBarcode'
-import { PrismaProductAdapter } from './infrastructure/PrismaProductAdapter'
+import { RedisProductAdapter } from './infrastructure/RedisProductAdapter'
 import { config, AUTH_SERVICE_URL } from './lib/config'
 
-const prisma = new PrismaClient()
 const app = Fastify({
   logger: true,
 })
@@ -25,42 +23,37 @@ const jwks = jwksRsa({
   cacheMaxAge: 600000,
 })
 
-async function getKey(header: any, callback: any) {
-  try {
-    const key = await jwks.getSigningKey(header.kid)
-    callback(null, key.getPublicKey())
-  } catch (error) {
-    callback(error as Error, null)
-  }
+function getKey(header: any, callback: any): void {
+  jwks.getSigningKey(header.kid)
+    .then(key => callback(null, key.getPublicKey()))
+    .catch((error: Error) => callback(error, null))
 }
 
 app.decorate(
   'authenticate',
-  async (request: any, reply: any) => {
+  async (request: any, reply: any): Promise<boolean> => {
     const authHeader = request.headers.authorization
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       reply.code(401).send({ error: 'Unauthorized', message: 'Missing or invalid authorization header' })
       return false
     }
     const token = authHeader.substring(7)
-    try {
+    return new Promise((resolve) => {
       jwt.verify(token, getKey, { algorithms: ['ES256'] }, (err: any, decoded: any) => {
         if (err) {
           reply.code(401).send({ error: 'Unauthorized', message: 'Invalid token' })
-          return false
+          resolve(false)
+          return
         }
         request.user = decoded
+        resolve(true)
       })
-      return true
-    } catch (error) {
-      reply.code(401).send({ error: 'Unauthorized', message: 'Token verification failed' })
-      return false
-    }
+    })
   }
 )
 
 // Initialize repository and handlers
-const productRepo = new PrismaProductAdapter(prisma)
+const productRepo = new RedisProductAdapter()
 const findByBarcodeHandler = new FindProductByBarcodeHandler(productRepo)
 
 // Register routes

@@ -6,12 +6,9 @@
 
 import { Product, ProductDTO } from '../domain/Product'
 import { ProductRepository } from '../ports/ProductRepository'
-import { z } from 'zod'
+import { ProductQuerySchema } from '@hanout/shared-contracts'
 
-export const FindProductByBarcodeSchema = z.object({
-  barcode: z.string().min(1).max(50),
-  tenantId: z.string().uuid(),
-})
+export { ProductQuerySchema as FindProductByBarcodeSchema }
 
 export interface FindProductByBarcodeQuery {
   barcode: string

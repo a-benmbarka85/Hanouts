@@ -1,10 +1,8 @@
 import { z } from "zod"
+import { UserRoleSchema as SharedUserRoleSchema, UserStatusSchema as SharedUserStatusSchema } from "@hanout/shared-contracts"
 
-export const UserRoleSchema = z.enum(["ADMIN", "MANAGER", "CASHIER", "AUDITOR"])
-export const UserStatusSchema = z.enum(["ACTIVE", "INACTIVE", "SUSPENDED"])
-
-export type UserRole = z.infer<typeof UserRoleSchema>
-export type UserStatus = z.infer<typeof UserStatusSchema>
+export type UserRole = z.infer<typeof SharedUserRoleSchema>
+export type UserStatus = z.infer<typeof SharedUserStatusSchema>
 
 const EmailSchema = z.string().email()
 const PinSchema = z.string().regex(/^\d{6}$/, "PIN must be exactly 6 digits")
@@ -14,8 +12,8 @@ export const UserSchema = z.object({
   tenantId: z.string().uuid(),
   email: EmailSchema,
   passwordHash: z.string().min(1),
-  role: UserRoleSchema.default("CASHIER"),
-  status: UserStatusSchema.default("ACTIVE"),
+  role: SharedUserRoleSchema.default("CASHIER"),
+  status: SharedUserStatusSchema.default("ACTIVE"),
   lastLoginAt: z.date().optional(),
   failedLogins: z.number().int().min(0).default(0),
   createdAt: z.date(),

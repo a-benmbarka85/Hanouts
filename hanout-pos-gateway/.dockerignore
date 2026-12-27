@@ -1,0 +1,12 @@
+node_modules
+*.log
+*.md
+.git
+.gitignore
+Dockerfile
+.dockerignore
+.env
+.env.test
+coverage
+*.test.ts
+*.spec.ts

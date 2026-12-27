@@ -1,0 +1,15 @@
+node_modules
+dist
+*.log
+*.md
+.git
+.gitignore
+Dockerfile
+.dockerignore
+prisma/*.db
+prisma/*.bak
+.env
+.env.test
+coverage
+*.test.ts
+*.spec.ts

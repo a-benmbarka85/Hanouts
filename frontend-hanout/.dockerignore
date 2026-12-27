@@ -1,0 +1,15 @@
+node_modules
+dist
+.web
+.native
+*.log
+*.md
+.git
+.gitignore
+Dockerfile
+.dockerignore
+.env
+.env.test
+coverage
+*.test.ts
+*.spec.ts

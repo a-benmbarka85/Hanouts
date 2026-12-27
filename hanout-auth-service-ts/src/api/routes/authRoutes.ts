@@ -1,76 +1,26 @@
 import { FastifyInstance, FastifyReply, FastifyRequest } from "fastify"
-import { z } from "zod"
 import { serializerCompiler, validatorCompiler, ZodTypeProvider } from "fastify-type-provider-zod"
 import { hash, verify } from "@node-rs/argon2"
 import { randomUUID } from "crypto"
 import IORedis from "ioredis"
+import { z } from "zod"
 import { UserRepository, TokenService } from "../../domain/ports/UserRepository"
 import { EventStore } from "../../domain/ports/EventStore"
-import { UserRole } from "../../domain/entities/User"
-
-// ==================== Schemas ====================
-
-const LoginRequestSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(8).max(128),
-  tenant_id: z.string().min(1).max(36),
-  device_fingerprint: z.string().max(128).optional(),
-})
-
-const LoginResponseSchema = z.object({
-  access_token: z.string(),
-  refresh_token: z.string(),
-  token_type: z.literal("bearer"),
-  expires_in: z.number().int().default(900),
-  user_id: z.string(),
-})
-
-const PinRequestSchema = z.object({
-  user_id: z.string(),
-  tenant_id: z.string(),
-  pin: z.string().length(6).regex(/^\d{6}$/, "PIN must be exactly 6 digits"),
-  device_fingerprint: z.string().optional(),
-})
-
-const PinResponseSchema = z.object({
-  user_id: z.string(),
-  verified: z.boolean(),
-  access_token: z.string().optional(),
-  refresh_token: z.string().optional(),
-})
-
-const BiometricRegisterRequestSchema = z.object({
-  user_id: z.string(),
-  tenant_id: z.string(),
-  template: z.string().min(32),
-})
-
-const BiometricRegisterResponseSchema = z.object({
-  success: z.boolean(),
-  user_id: z.string(),
-})
-
-const RefreshTokenRequestSchema = z.object({
-  refresh_token: z.string(),
-})
-
-const RefreshTokenResponseSchema = z.object({
-  access_token: z.string(),
-  refresh_token: z.string(),
-  token_type: z.literal("bearer"),
-  expires_in: z.number().int().default(900),
-})
-
-const LogoutRequestSchema = z.object({})
-
-const LogoutResponseSchema = z.object({
-  message: z.string(),
-})
-
-const HealthResponseSchema = z.object({
-  status: z.literal("healthy"),
-  timestamp: z.string(),
-})
+import {
+  LoginRequestSchema,
+  LoginResponseSchema,
+  PinRequestSchema,
+  PinResponseSchema,
+  BiometricRegisterRequestSchema,
+  BiometricRegisterResponseSchema,
+  RefreshTokenRequestSchema,
+  RefreshTokenResponseSchema,
+  LogoutRequestSchema,
+  LogoutResponseSchema,
+  HealthResponseSchema,
+  JWTPayloadSchema,
+} from "@hanout/shared-contracts"
+import type { UserRole } from "@hanout/shared-contracts"
 
 // ==================== Redis Constants ====================
 
@@ -396,5 +346,12 @@ export async function registerAuthRoutes(app: FastifyInstance, deps: AuthRoutesD
   // GET /auth/health
   server.get("/auth/health", {}, async (_request: FastifyRequest, res: FastifyReply) => {
     return res.status(200).send({ status: "healthy", timestamp: new Date().toISOString() })
+  })
+
+  // GET /.well-known/jwks.json - JWKS endpoint for token verification
+  server.get("/.well-known/jwks.json", {}, async (_request: FastifyRequest, res: FastifyReply) => {
+    const jwks = await tokenService.getJwks()
+    res.header("Content-Type", "application/json")
+    return res.status(200).send(jwks)
   })
 }

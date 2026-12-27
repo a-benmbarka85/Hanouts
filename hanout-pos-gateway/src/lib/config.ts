@@ -4,6 +4,10 @@
  * OWASP ASVS L3 compliance
  */
 
+// Load environment variables first
+import dotenv from 'dotenv'
+dotenv.config()
+
 export const AUTH_SERVICE_URL = process.env.AUTH_SERVICE_URL
 
 if (!AUTH_SERVICE_URL) {

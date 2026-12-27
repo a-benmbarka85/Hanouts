@@ -1,0 +1,14 @@
+version: '3.9'
+
+# Main compose file that includes all components
+# Usage: docker compose up -d
+# Or use individual files: docker compose -f docker-compose.data.yml up -d
+
+services:
+  # Data services (postgres, redis)
+  # Backend services (auth-service, pos-gateway)
+  # Frontend service is in docker-compose.frontend.yml
+
+networks:
+  hanout-network:
+    external: true

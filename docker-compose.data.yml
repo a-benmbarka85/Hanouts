@@ -1,0 +1,47 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hanout-postgres
+    ports:
+      - "7432:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: hanout_auth
+    volumes:
+      - hanout_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d hanout_auth"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - hanout-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: hanout-redis
+    ports:
+      - "7379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - hanout_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - hanout-network
+
+volumes:
+  hanout_pg_data:
+    name: hanout_pg_data
+  hanout_redis_data:
+    name: hanout_redis_data
+
+networks:
+  hanout-network:
+    external: true

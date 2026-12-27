@@ -9,6 +9,7 @@ import { useState } from 'react'
 import { PaymentButton } from '../components/ui/PaymentButton'
 import { useTranslation } from 'react-i18next'
 import { useRTL } from '../hooks/useRTL'
+import { colors } from '../theme/colors'
 
 interface LoginCredentials {
   email: string
@@ -115,7 +116,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
-    backgroundColor: '#FAFAF5',
+    backgroundColor: colors.background,
   },
   logoContainer: {
     alignItems: 'center',
@@ -124,12 +125,11 @@ const styles = StyleSheet.create({
   logo: {
     fontSize: 32,
     fontWeight: '800',
-    color: '#0F7661',
-    fontFamily: ' monospace',
+    color: colors.primary,
   },
   tagline: {
     fontSize: 14,
-    color: '#6B7280',
+    color: colors.textMuted,
     marginTop: 4,
   },
   form: {
@@ -139,7 +139,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#1F2937',
+    color: colors.text,
     marginBottom: 24,
     textAlign: 'center',
   },
@@ -149,18 +149,18 @@ const styles = StyleSheet.create({
   label: {
     fontSize: 14,
     fontWeight: '500',
-    color: '#374151',
+    color: colors.text,
     marginBottom: 8,
   },
   input: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderWidth: 1,
-    borderColor: '#E5E0D8',
+    borderColor: colors.border,
     borderRadius: 8,
     paddingHorizontal: 16,
     paddingVertical: 12,
     fontSize: 16,
-    color: '#1F2937',
+    color: colors.text,
     minHeight: 48,
   },
   langSelector: {
@@ -172,20 +172,20 @@ const styles = StyleSheet.create({
   langButton: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: colors.bgCard,
     borderWidth: 1,
-    borderColor: '#0F7661',
+    borderColor: colors.primary,
     borderRadius: 16,
   },
   langPressed: {
     opacity: 0.8,
   },
   langActive: {
-    backgroundColor: '#0F7661',
+    backgroundColor: colors.primary,
   },
   langText: {
     fontSize: 12,
-    color: '#0F7661',
+    color: colors.primary,
     fontWeight: '500',
   },
 })
